@@ -17,6 +17,6 @@ public interface AttendanceEventRepository extends JpaRepository<AttendanceEvent
 
     Page<AttendanceEvent> findByCompanyId(UUID companyId, Pageable pageable);
 
-    List<AttendanceEvent> findByCompanyIdAndEmployeeIdOrderByEventTimeDesc(
+    Page<AttendanceEvent> findByCompanyIdAndEmployeeIdOrderByEventTimeDesc(
             UUID companyId, UUID employeeId, Pageable pageable);
 }
