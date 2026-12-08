@@ -28,6 +28,9 @@ public class Office {
     @Column(name = "office_name", length = 120, nullable = false)
     private String officeName;
 
+    @Column(name = "address", length = 500)
+    private String address;
+
     @Column(name = "latitude", precision = 10, scale = 7, nullable = false)
     private BigDecimal latitude;
 

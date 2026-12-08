@@ -4,6 +4,8 @@ import com.mashcod.attendance.auth.service.AuthService.InvalidCredentialsExcepti
 import com.mashcod.attendance.employee.ActiveEmployeeLimitReachedException;
 import com.mashcod.attendance.employee.EmployeeCodeAlreadyExistsException;
 import com.mashcod.attendance.employee.EmployeeNotFoundException;
+import com.mashcod.attendance.office.OfficeAlreadyExistsException;
+import com.mashcod.attendance.office.OfficeNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -72,6 +74,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ActiveEmployeeLimitReachedException.class)
     public ResponseEntity<ApiError> handleActiveEmployeeLimitReached(ActiveEmployeeLimitReachedException ex, WebRequest request) {
         ApiError error = new ApiError(409, "ACTIVE_EMPLOYEE_LIMIT_REACHED", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(OfficeNotFoundException.class)
+    public ResponseEntity<ApiError> handleOfficeNotFound(OfficeNotFoundException ex, WebRequest request) {
+        ApiError error = new ApiError(404, "OFFICE_NOT_FOUND", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(OfficeAlreadyExistsException.class)
+    public ResponseEntity<ApiError> handleOfficeAlreadyExists(OfficeAlreadyExistsException ex, WebRequest request) {
+        ApiError error = new ApiError(409, "OFFICE_ALREADY_EXISTS", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 

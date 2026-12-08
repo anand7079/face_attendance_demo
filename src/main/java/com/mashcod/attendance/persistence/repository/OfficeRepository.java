@@ -14,5 +14,7 @@ public interface OfficeRepository extends JpaRepository<Office, UUID> {
 
     Optional<Office> findByCompanyIdAndActiveTrue(UUID companyId);
 
+    Optional<Office> findFirstByCompanyId(UUID companyId);
+
     Page<Office> findByCompanyId(UUID companyId, Pageable pageable);
 }
