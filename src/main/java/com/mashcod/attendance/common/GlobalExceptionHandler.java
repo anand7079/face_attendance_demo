@@ -1,6 +1,9 @@
 package com.mashcod.attendance.common;
 
 import com.mashcod.attendance.auth.service.AuthService.InvalidCredentialsException;
+import com.mashcod.attendance.employee.ActiveEmployeeLimitReachedException;
+import com.mashcod.attendance.employee.EmployeeCodeAlreadyExistsException;
+import com.mashcod.attendance.employee.EmployeeNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,6 +55,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex, WebRequest request) {
         ApiError error = new ApiError(400, "VALIDATION_ERROR", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    public ResponseEntity<ApiError> handleEmployeeNotFound(EmployeeNotFoundException ex, WebRequest request) {
+        ApiError error = new ApiError(404, "EMPLOYEE_NOT_FOUND", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(EmployeeCodeAlreadyExistsException.class)
+    public ResponseEntity<ApiError> handleEmployeeCodeAlreadyExists(EmployeeCodeAlreadyExistsException ex, WebRequest request) {
+        ApiError error = new ApiError(409, "EMPLOYEE_CODE_ALREADY_EXISTS", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(ActiveEmployeeLimitReachedException.class)
+    public ResponseEntity<ApiError> handleActiveEmployeeLimitReached(ActiveEmployeeLimitReachedException ex, WebRequest request) {
+        ApiError error = new ApiError(409, "ACTIVE_EMPLOYEE_LIMIT_REACHED", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

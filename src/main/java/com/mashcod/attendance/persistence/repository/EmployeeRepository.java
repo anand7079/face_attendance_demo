@@ -16,9 +16,15 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
 
     Optional<Employee> findByCompanyIdAndEmployeeCode(UUID companyId, String employeeCode);
 
+    boolean existsByCompanyIdAndEmployeeCode(UUID companyId, String employeeCode);
+
     Optional<Employee> findByUserId(UUID userId);
 
+    Optional<Employee> findByIdAndCompanyId(UUID id, UUID companyId);
+
     Page<Employee> findByCompanyId(UUID companyId, Pageable pageable);
+
+    Page<Employee> findByCompanyIdAndStatusOrderByCreatedAtDesc(UUID companyId, String status, Pageable pageable);
 
     long countByCompanyIdAndStatus(UUID companyId, String status);
 }
