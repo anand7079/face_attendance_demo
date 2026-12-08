@@ -1,7 +1,10 @@
 package com.mashcod.attendance.security.config;
 
+import com.mashcod.attendance.face.config.FaceEncryptionProperties;
+import com.mashcod.attendance.face.config.FaceServiceProperties;
 import com.mashcod.attendance.security.jwt.JwtAuthenticationFilter;
 import com.mashcod.attendance.security.user.CustomUserDetailsService;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -26,6 +29,7 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@EnableConfigurationProperties({FaceServiceProperties.class, FaceEncryptionProperties.class})
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
