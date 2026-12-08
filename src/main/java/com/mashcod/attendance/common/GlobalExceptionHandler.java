@@ -4,6 +4,9 @@ import com.mashcod.attendance.auth.service.AuthService.InvalidCredentialsExcepti
 import com.mashcod.attendance.employee.ActiveEmployeeLimitReachedException;
 import com.mashcod.attendance.employee.EmployeeCodeAlreadyExistsException;
 import com.mashcod.attendance.employee.EmployeeNotFoundException;
+import com.mashcod.attendance.face.exception.EmployeeNotEnrolledException;
+import com.mashcod.attendance.face.exception.FaceServiceException;
+import com.mashcod.attendance.face.exception.FaceServiceUnavailableException;
 import com.mashcod.attendance.office.OfficeAlreadyExistsException;
 import com.mashcod.attendance.office.OfficeNotFoundException;
 import jakarta.validation.ConstraintViolationException;
@@ -87,6 +90,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleOfficeAlreadyExists(OfficeAlreadyExistsException ex, WebRequest request) {
         ApiError error = new ApiError(409, "OFFICE_ALREADY_EXISTS", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(EmployeeNotEnrolledException.class)
+    public ResponseEntity<ApiError> handleEmployeeNotEnrolled(EmployeeNotEnrolledException ex, WebRequest request) {
+        ApiError error = new ApiError(404, "EMPLOYEE_NOT_ENROLLED", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(FaceServiceUnavailableException.class)
+    public ResponseEntity<ApiError> handleFaceServiceUnavailable(FaceServiceUnavailableException ex, WebRequest request) {
+        ApiError error = new ApiError(503, "FACE_SERVICE_UNAVAILABLE", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    }
+
+    @ExceptionHandler(FaceServiceException.class)
+    public ResponseEntity<ApiError> handleFaceServiceException(FaceServiceException ex, WebRequest request) {
+        ApiError error = new ApiError(500, ex.getErrorCode(), ex.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
