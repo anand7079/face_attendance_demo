@@ -199,7 +199,6 @@ public class FaceAttendanceVerificationService {
                                    boolean faceMatch, Double faceMatchScore,
                                    String idempotencyKey, String source, String reasonCode) {
         AttendanceEvent event = new AttendanceEvent();
-        event.setId(UUID.randomUUID());
         event.setCompanyId(companyId);
         event.setEmployeeId(employeeId);
         event.setOfficeId(officeId);

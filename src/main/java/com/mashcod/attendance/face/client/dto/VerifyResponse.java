@@ -1,12 +1,20 @@
 package com.mashcod.attendance.face.client.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class VerifyResponse {
 
+    @JsonProperty("match")
     private boolean match;
+    @JsonProperty("similarity")
     private double similarity;
+    @JsonProperty("threshold")
     private double threshold;
+    @JsonProperty("model")
     private String model;
+    @JsonProperty("modelVersion")
     private String modelVersion;
+    @JsonProperty("embeddingVersion")
     private int embeddingVersion;
 
     public VerifyResponse() {

@@ -70,7 +70,6 @@ public class EmployeeFaceEnrollmentService {
             profile.setStatus("ACTIVE");
         } else {
             profile = new FaceProfile();
-            profile.setId(UUID.randomUUID());
             profile.setCompanyId(companyId);
             profile.setEmployeeId(employeeId);
             profile.setModelName(embedding.getModel());

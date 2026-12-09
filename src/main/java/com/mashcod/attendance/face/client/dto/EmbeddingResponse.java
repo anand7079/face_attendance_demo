@@ -1,15 +1,30 @@
 package com.mashcod.attendance.face.client.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 public class EmbeddingResponse {
 
+    @JsonProperty("status")
     private String status;
+
+    @JsonProperty("model")
     private String model;
+
+    @JsonProperty("modelVersion")
     private String modelVersion;
+
+    @JsonProperty("embeddingVersion")
     private int embeddingVersion;
+
+    @JsonProperty("dimension")
     private int dimension;
+
+    @JsonProperty("normalization")
     private String normalization;
+
+    @JsonProperty("embedding")
     private List<Double> embedding;
 
     public EmbeddingResponse() {
