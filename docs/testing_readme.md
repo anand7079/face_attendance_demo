@@ -81,6 +81,11 @@ For protected requests, set **Authorization → Bearer Token** to `{{adminToken}
 
 ### 5.1 Log in as admin
 
+Local demo admin credentials:
+
+- Email: `admin@test.com`
+- Password: `admin123`
+
 ```http
 POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
@@ -88,8 +93,8 @@ Content-Type: application/json
 
 ```json
 {
-  "email": "{{adminEmail}}",
-  "password": "{{adminPassword}}"
+  "email": "admin@test.com",
+  "password": "admin123"
 }
 ```
 
