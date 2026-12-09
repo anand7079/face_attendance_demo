@@ -1,9 +1,8 @@
-import { createContext, useContext, useCallback, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { login as loginService } from "../services/authService";
 import { setAccessToken } from "./tokenStore";
+import { AuthContext } from "./authState";
 import type { AuthContextValue, LoginRequest, LoginResponse, AuthStatus, AuthUser } from "../types/auth";
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -55,13 +54,3 @@ export function AuthProvider({ children }: AuthProviderProps) {
     </AuthContext.Provider>
   );
 }
-
-export function useAuth(): AuthContextValue {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
-}
-
-export { AuthContext };
