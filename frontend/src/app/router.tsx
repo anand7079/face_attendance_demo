@@ -1,12 +1,16 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import HomePage from "../pages/HomePage";
 import LoginPage from "../pages/LoginPage";
 import UnauthorizedPage from "../pages/UnauthorizedPage";
-import AdminPage from "../pages/AdminPage";
 import EmployeePage from "../pages/EmployeePage";
 import { ProtectedRoute } from "../auth/ProtectedRoute";
 import { RoleRoute } from "../auth/RoleRoute";
-import AuthenticatedLayout from "../layouts/AuthenticatedLayout";
+import AdminLayout from "../layouts/AdminLayout";
+import DashboardPage from "../pages/admin/DashboardPage";
+import EmployeesPage from "../pages/admin/EmployeesPage";
+import EmployeeDetailPage from "../pages/admin/EmployeeDetailPage";
+import EnrollmentPage from "../pages/admin/EnrollmentPage";
+import OfficesPage from "../pages/admin/OfficesPage";
 
 export const router = createBrowserRouter([
   {
@@ -22,29 +26,53 @@ export const router = createBrowserRouter([
     element: <UnauthorizedPage />,
   },
   {
-    path: "/",
-    element: <AuthenticatedLayout />,
+    path: "/admin",
+    element: <Navigate to="/admin/dashboard" replace />,
+  },
+  {
+    path: "/admin",
+    element: (
+      <ProtectedRoute>
+        <RoleRoute roles={["ADMIN"]}>
+          <AdminLayout />
+        </RoleRoute>
+      </ProtectedRoute>
+    ),
     children: [
       {
-        path: "admin",
-        element: (
-          <ProtectedRoute>
-            <RoleRoute roles={["ADMIN"]}>
-              <AdminPage />
-            </RoleRoute>
-          </ProtectedRoute>
-        ),
+        path: "dashboard",
+        element: <DashboardPage />,
       },
       {
-        path: "employee",
-        element: (
-          <ProtectedRoute>
-            <RoleRoute roles={["EMPLOYEE"]}>
-              <EmployeePage />
-            </RoleRoute>
-          </ProtectedRoute>
-        ),
+        path: "employees",
+        element: <EmployeesPage />,
+      },
+      {
+        path: "employees/create",
+        element: <EmployeesPage />,
+      },
+      {
+        path: "employees/:employeeId",
+        element: <EmployeeDetailPage />,
+      },
+      {
+        path: "enrollment",
+        element: <EnrollmentPage />,
+      },
+      {
+        path: "offices",
+        element: <OfficesPage />,
       },
     ],
+  },
+  {
+    path: "employee",
+    element: (
+      <ProtectedRoute>
+        <RoleRoute roles={["EMPLOYEE"]}>
+          <EmployeePage />
+        </RoleRoute>
+      </ProtectedRoute>
+    ),
   },
 ]);
