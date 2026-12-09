@@ -3,6 +3,8 @@ package com.mashcod.attendance.employee;
 import com.mashcod.attendance.employee.dto.CreateEmployeeRequest;
 import com.mashcod.attendance.employee.dto.EmployeeResponse;
 import com.mashcod.attendance.employee.dto.EmployeeSummaryResponse;
+import com.mashcod.attendance.employee.dto.EmployeeAccountResponse;
+import com.mashcod.attendance.employee.dto.ProvisionEmployeeAccountRequest;
 import com.mashcod.attendance.employee.dto.UpdateEmployeeRequest;
 import com.mashcod.attendance.persistence.entity.AppUser;
 import com.mashcod.attendance.persistence.entity.Company;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,18 +36,60 @@ public class EmployeeService {
     private final CompanyRepository companyRepository;
     private final AppUserRepository appUserRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final PasswordEncoder passwordEncoder;
     private final int maxActiveEmployees;
 
     public EmployeeService(EmployeeRepository employeeRepository,
                            CompanyRepository companyRepository,
                            AppUserRepository appUserRepository,
                            JdbcTemplate jdbcTemplate,
+                           PasswordEncoder passwordEncoder,
                            @Value("${app.employee.max-active-employees:10}") int maxActiveEmployees) {
         this.employeeRepository = employeeRepository;
         this.companyRepository = companyRepository;
         this.appUserRepository = appUserRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.passwordEncoder = passwordEncoder;
         this.maxActiveEmployees = maxActiveEmployees;
+    }
+
+    @Transactional
+    public EmployeeAccountResponse provisionEmployeeAccount(UUID employeeId,
+                                                           ProvisionEmployeeAccountRequest request,
+                                                           String actorEmail,
+                                                           UUID companyId) {
+        Employee employee = employeeRepository.findByIdAndCompanyIdForUpdate(employeeId, companyId)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found: " + employeeId));
+
+        if (!"ACTIVE".equals(employee.getStatus())) {
+            throw new IllegalArgumentException("Cannot provision a login account for an inactive employee");
+        }
+        if (employee.getUserId() != null) {
+            throw new EmployeeAccountAlreadyExistsException(
+                    "Employee already has a login account: " + employeeId);
+        }
+
+        String email = request.getEmail().trim().toLowerCase();
+        if (appUserRepository.findByCompanyIdAndEmail(companyId, email).isPresent()) {
+            throw new AccountEmailAlreadyExistsException("An account already exists for this email");
+        }
+
+        AppUser account = new AppUser();
+        account.setCompanyId(companyId);
+        account.setEmail(email);
+        account.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        account.setRole("EMPLOYEE");
+        account.setStatus("ACTIVE");
+        AppUser savedAccount = appUserRepository.save(account);
+
+        employee.setUserId(savedAccount.getId());
+        employeeRepository.save(employee);
+
+        writeAuditLog(companyId, actorEmail, "EMPLOYEE_ACCOUNT_PROVISIONED", "APP_USER",
+                savedAccount.getId(), "Provisioned login account for employee: " + employee.getEmployeeCode());
+
+        return new EmployeeAccountResponse(savedAccount.getId(), employeeId, email,
+                savedAccount.getRole(), savedAccount.getStatus());
     }
 
     @Transactional

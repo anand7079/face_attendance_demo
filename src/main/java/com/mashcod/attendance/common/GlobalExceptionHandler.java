@@ -2,7 +2,9 @@ package com.mashcod.attendance.common;
 
 import com.mashcod.attendance.auth.service.AuthService.InvalidCredentialsException;
 import com.mashcod.attendance.employee.ActiveEmployeeLimitReachedException;
+import com.mashcod.attendance.employee.AccountEmailAlreadyExistsException;
 import com.mashcod.attendance.employee.EmployeeCodeAlreadyExistsException;
+import com.mashcod.attendance.employee.EmployeeAccountAlreadyExistsException;
 import com.mashcod.attendance.employee.EmployeeNotFoundException;
 import com.mashcod.attendance.face.exception.EmployeeNotEnrolledException;
 import com.mashcod.attendance.face.exception.FaceServiceException;
@@ -77,6 +79,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ActiveEmployeeLimitReachedException.class)
     public ResponseEntity<ApiError> handleActiveEmployeeLimitReached(ActiveEmployeeLimitReachedException ex, WebRequest request) {
         ApiError error = new ApiError(409, "ACTIVE_EMPLOYEE_LIMIT_REACHED", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(EmployeeAccountAlreadyExistsException.class)
+    public ResponseEntity<ApiError> handleEmployeeAccountAlreadyExists(EmployeeAccountAlreadyExistsException ex,
+                                                                       WebRequest request) {
+        ApiError error = new ApiError(409, "EMPLOYEE_ACCOUNT_ALREADY_EXISTS", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(AccountEmailAlreadyExistsException.class)
+    public ResponseEntity<ApiError> handleAccountEmailAlreadyExists(AccountEmailAlreadyExistsException ex,
+                                                                    WebRequest request) {
+        ApiError error = new ApiError(409, "ACCOUNT_EMAIL_ALREADY_EXISTS", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
