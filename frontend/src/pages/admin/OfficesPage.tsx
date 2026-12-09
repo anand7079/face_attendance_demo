@@ -90,13 +90,13 @@ export default function OfficesPage() {
       return;
     }
     const radius = form.geofenceRadiusMeters ? Number(form.geofenceRadiusMeters) : undefined;
-    if (radius !== undefined && (!Number.isInteger(radius) || radius < 20 || radius > 5000)) {
-      setFormError("Geofence radius must be a whole number between 20 and 5000 meters.");
+    if (radius !== undefined && (!Number.isInteger(radius) || radius < 20 || radius > 50000)) {
+      setFormError("Geofence radius must be a whole number between 20 and 50000 meters.");
       return;
     }
     const maxAccuracy = form.maxGpsAccuracyMeters ? Number(form.maxGpsAccuracyMeters) : undefined;
-    if (maxAccuracy !== undefined && (!Number.isInteger(maxAccuracy) || maxAccuracy < 5 || maxAccuracy > 500)) {
-      setFormError("Maximum GPS accuracy must be a whole number between 5 and 500 meters.");
+    if (maxAccuracy !== undefined && (!Number.isInteger(maxAccuracy) || maxAccuracy < 5 || maxAccuracy > 5000)) {
+      setFormError("Maximum GPS accuracy must be a whole number between 5 and 5000 meters.");
       return;
     }
 
@@ -233,7 +233,7 @@ export default function OfficesPage() {
               <input
                 type="number"
                 min={20}
-                max={5000}
+                max={50000}
                 step={1}
                 value={form.geofenceRadiusMeters}
                 onChange={(e) => handleChange("geofenceRadiusMeters", e.target.value)}
@@ -245,7 +245,7 @@ export default function OfficesPage() {
               <input
                 type="number"
                 min={5}
-                max={500}
+                max={5000}
                 step={1}
                 value={form.maxGpsAccuracyMeters}
                 onChange={(e) => handleChange("maxGpsAccuracyMeters", e.target.value)}

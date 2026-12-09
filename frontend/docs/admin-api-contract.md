@@ -92,8 +92,8 @@ Verified against the Spring Boot backend (Java). All endpoints require `Authoriz
 - `address` (string, optional, max 500)
 - `latitude` (BigDecimal, required, -90 to 90)
 - `longitude` (BigDecimal, required, -180 to 180)
-- `geofenceRadiusMeters` (integer, optional, 20-5000)
-- `maxGpsAccuracyMeters` (integer, optional, 5-500)
+- `geofenceRadiusMeters` (integer, optional, 20-50000)
+- `maxGpsAccuracyMeters` (integer, optional, 5-5000)
 - `timeZone` (string, optional, max 60)
 
 ## Face Enrollment
