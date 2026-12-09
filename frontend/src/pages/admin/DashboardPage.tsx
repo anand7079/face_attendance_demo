@@ -6,6 +6,7 @@ import ErrorState from "../../components/common/ErrorState";
 import EmptyState from "../../components/common/EmptyState";
 import StatCard from "../../components/common/StatCard";
 import type { EmployeeSummary } from "../../types/employee";
+import { getApiErrorMessage } from "../../services/apiClient";
 
 export default function DashboardPage() {
   const [metrics, setMetrics] = useState<{
@@ -15,6 +16,7 @@ export default function DashboardPage() {
   const [recentEmployees, setRecentEmployees] = useState<EmployeeSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadAttempt, setReloadAttempt] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -24,9 +26,10 @@ export default function DashboardPage() {
       setLoading(true);
       setError(null);
       try {
-        const [totalPage, activePage] = await Promise.all([
+        const [totalPage, activePage, recentPage] = await Promise.all([
           listEmployees({ page: 0, size: 1 }),
           listEmployees({ page: 0, size: 1, active: true }),
+          listEmployees({ page: 0, size: 5 }),
         ]);
 
         if (!cancelled) {
@@ -34,13 +37,10 @@ export default function DashboardPage() {
             totalEmployees: totalPage.totalElements,
             activeEmployees: activePage.totalElements,
           });
+          setRecentEmployees(recentPage.content);
         }
-      } catch {
-        if (!cancelled) {
-          setError(
-            "Unable to load dashboard metrics. Please check your connection and try again."
-          );
-        }
+      } catch (err) {
+        if (!cancelled) setError(getApiErrorMessage(err, "Unable to load dashboard data. Please try again."));
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -48,31 +48,19 @@ export default function DashboardPage() {
       }
     }
 
-    async function loadRecent() {
-      try {
-        const page = await listEmployees({ page: 0, size: 5 });
-        if (!cancelled) {
-          setRecentEmployees(page.content);
-        }
-      } catch {
-        // Recent employees is secondary; don't block the dashboard on it.
-      }
-    }
-
     loadMetrics();
-    loadRecent();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadAttempt]);
 
   if (loading) {
     return <LoadingSpinner message="Loading dashboard..." />;
   }
 
   if (error) {
-    return <ErrorState message={error} onRetry={() => window.location.reload()} />;
+    return <ErrorState message={error} onRetry={() => setReloadAttempt((attempt) => attempt + 1)} />;
   }
 
   if (!metrics) {

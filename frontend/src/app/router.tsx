@@ -2,15 +2,20 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import HomePage from "../pages/HomePage";
 import LoginPage from "../pages/LoginPage";
 import UnauthorizedPage from "../pages/UnauthorizedPage";
-import EmployeePage from "../pages/EmployeePage";
 import { ProtectedRoute } from "../auth/ProtectedRoute";
 import { RoleRoute } from "../auth/RoleRoute";
 import AdminLayout from "../layouts/AdminLayout";
+import EmployeeLayout from "../layouts/EmployeeLayout";
 import DashboardPage from "../pages/admin/DashboardPage";
 import EmployeesPage from "../pages/admin/EmployeesPage";
 import EmployeeDetailPage from "../pages/admin/EmployeeDetailPage";
 import EnrollmentPage from "../pages/admin/EnrollmentPage";
+import EnrollmentCapturePage from "../pages/admin/EnrollmentCapturePage";
 import OfficesPage from "../pages/admin/OfficesPage";
+import EmployeeDashboardPage from "../pages/employee/EmployeeDashboardPage";
+import AttendancePage from "../pages/employee/AttendancePage";
+import AttendanceHistoryPage from "../pages/employee/AttendanceHistoryPage";
+import EmployeeProfilePage from "../pages/employee/EmployeeProfilePage";
 
 export const router = createBrowserRouter([
   {
@@ -60,19 +65,45 @@ export const router = createBrowserRouter([
         element: <EnrollmentPage />,
       },
       {
+        path: "enrollment/capture",
+        element: <EnrollmentCapturePage />,
+      },
+      {
         path: "offices",
         element: <OfficesPage />,
       },
     ],
   },
   {
-    path: "employee",
+    path: "/employee",
+    element: <Navigate to="/employee/dashboard" replace />,
+  },
+  {
+    path: "/employee",
     element: (
       <ProtectedRoute>
         <RoleRoute roles={["EMPLOYEE"]}>
-          <EmployeePage />
+          <EmployeeLayout />
         </RoleRoute>
       </ProtectedRoute>
     ),
+    children: [
+      {
+        path: "dashboard",
+        element: <EmployeeDashboardPage />,
+      },
+      {
+        path: "attendance",
+        element: <AttendancePage />,
+      },
+      {
+        path: "history",
+        element: <AttendanceHistoryPage />,
+      },
+      {
+        path: "profile",
+        element: <EmployeeProfilePage />,
+      },
+    ],
   },
 ]);

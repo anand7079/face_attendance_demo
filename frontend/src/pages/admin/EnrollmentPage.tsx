@@ -1,57 +1,6 @@
-import { useState } from "react";
-import { apiClient } from "../../services/apiClient";
+import { Link } from "react-router-dom";
 
 export default function EnrollmentPage() {
-  const [employeeId, setEmployeeId] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<string | null>(null);
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0] || null;
-    setFile(selectedFile);
-  };
-
-  const handleEnroll = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    setResult(null);
-
-    if (!employeeId.trim()) {
-      setError("Employee ID is required.");
-      return;
-    }
-    if (!file) {
-      setError("A face image file is required.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const response = await apiClient.post(
-        `/api/v1/admin/face/enroll/${employeeId.trim()}`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-
-      setResult(`Enrollment completed: ${JSON.stringify(response.data)}`);
-    } catch (known: unknown) {
-      const message =
-        known instanceof Error ? known.message : "Enrollment failed. Please try again.";
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="enrollment-page">
       <div className="page-header-row">
@@ -59,64 +8,38 @@ export default function EnrollmentPage() {
       </div>
 
       <div className="enrollment-intro panel">
-        <h2>Enroll Employee Face</h2>
+        <h2>Face Enrollment Management</h2>
         <p>
-          Face enrollment is performed through the Java backend, which orchestrates the face
-          recognition service. Select an employee and upload a clear face image to begin enrollment.
-        </p>
-        <p>
-          Camera capture and guided enrollment will be available in a later milestone. For now,
-          use the employee management page to find an employee ID.
+          Enroll employee faces using camera capture. The Java backend orchestrates the face
+          recognition service to generate and store encrypted face embeddings.
         </p>
       </div>
 
-      <div className="enrollment-form panel">
-        <h2>Start Enrollment</h2>
-        <form onSubmit={handleEnroll} className="enroll-form">
-          <div className="field">
-            <label>Employee ID</label>
-            <input
-              type="text"
-              value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
-              placeholder="Enter employee UUID"
-              disabled={loading}
-            />
-          </div>
-          <div className="field">
-            <label>Face Image File</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              disabled={loading}
-              required
-            />
-          </div>
-          {error && <p className="error-message">{error}</p>}
-          {result && <p className="success-message">{result}</p>}
-          <div className="form-actions">
-            <button type="button" className="button" onClick={() => { setError(null); setResult(null); }} disabled={loading}>
-              Clear
-            </button>
-            <button type="submit" className="button button-primary" disabled={loading}>
-              {loading ? "Enrolling..." : "Enroll Face"}
-            </button>
-          </div>
-        </form>
+      <div className="enrollment-actions panel">
+        <Link to="/admin/employees" className="action-card primary">
+          <h3>Select Employee to Enroll</h3>
+          <p>Open an employee record to create their login and capture or re-enroll their face</p>
+        </Link>
+
+        <Link to="/admin/employees" className="action-card">
+          <h3>Manage Employees</h3>
+          <p>View employee list and enrollment status</p>
+        </Link>
       </div>
 
       <div className="enrollment-info panel">
         <h2>How Enrollment Works</h2>
         <ol>
-          <li>The admin selects an employee and uploads a face image.</li>
-          <li>The Java backend sends the image to the face recognition service.</li>
-          <li>A face embedding is generated and stored securely.</li>
-          <li>The employee can then verify attendance using face + GPS verification.</li>
+          <li>Admin selects an employee and initiates camera capture.</li>
+          <li>Browser captures a live face image (with permission).</li>
+          <li>Java backend generates face embedding and encrypts it.</li>
+          <li>Face profile is created with ACTIVE status.</li>
+          <li>Employee can then verify attendance using face + GPS.</li>
         </ol>
         <p className="note">
-          Note: The browser never calls the Python face service directly. All enrollment requests
-          go through the Java backend.
+          <strong>Requirements:</strong> Employee must be ACTIVE and belong to the admin's company.
+          Only one active enrollment per employee — re-enrollment overwrites the previous embedding.
+          The browser never calls the Python face service directly; all requests go through Java.
         </p>
       </div>
     </div>

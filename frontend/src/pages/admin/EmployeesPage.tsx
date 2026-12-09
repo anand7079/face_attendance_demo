@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   listEmployees,
   createEmployee,
@@ -12,8 +12,10 @@ import EmptyState from "../../components/common/EmptyState";
 import StatCard from "../../components/common/StatCard";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import type { EmployeeSummary, CreateEmployeeRequest } from "../../types/employee";
+import { getApiErrorMessage } from "../../services/apiClient";
 
 export default function EmployeesPage() {
+  const navigate = useNavigate();
   const [employees, setEmployees] = useState<EmployeeSummary[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -40,6 +42,7 @@ export default function EmployeesPage() {
   const [creatingLoading, setCreatingLoading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deletingType, setDeletingType] = useState<"deactivate" | "activate">("deactivate");
+  const [updatingEmployeeId, setUpdatingEmployeeId] = useState<string | null>(null);
 
   const fetchEmployees = useCallback(async () => {
     setLoading(true);
@@ -90,7 +93,7 @@ export default function EmployeesPage() {
         designation: createForm.designation.trim() || undefined,
         joiningDate: createForm.joiningDate || undefined,
       };
-      await createEmployee(request);
+      const employee = await createEmployee(request);
       setCreating(false);
       setCreateForm({
         employeeCode: "",
@@ -99,15 +102,16 @@ export default function EmployeesPage() {
         designation: "",
         joiningDate: "",
       });
-      await fetchEmployees();
-    } catch {
-      setCreateError("Unable to create employee. Please check the details and try again.");
+      navigate(`/admin/employees/${employee.id}`);
+    } catch (err) {
+      setCreateError(getApiErrorMessage(err, "Unable to create employee. Please check the details and try again."));
     } finally {
       setCreatingLoading(false);
     }
   };
 
   const handleActivateDeactivate = async (employeeId: string, type: "deactivate" | "activate") => {
+    setUpdatingEmployeeId(employeeId);
     try {
       if (type === "deactivate") {
         await deactivateEmployee(employeeId);
@@ -115,8 +119,10 @@ export default function EmployeesPage() {
         await activateEmployee(employeeId);
       }
       await fetchEmployees();
-    } catch {
-      setError(`Unable to ${type} employee. Please try again.`);
+    } catch (err) {
+      setError(getApiErrorMessage(err, `Unable to ${type} employee. Please try again.`));
+    } finally {
+      setUpdatingEmployeeId(null);
     }
   };
 
@@ -202,9 +208,9 @@ export default function EmployeesPage() {
           </div>
 
           <div className="stat-grid">
-            <StatCard label="Total" value={totalElements} />
-            <StatCard label="Active" value={employees.filter((e) => e.active).length} />
-            <StatCard label="Inactive" value={employees.filter((e) => !e.active).length} />
+            <StatCard label="Matching employees" value={totalElements} />
+            <StatCard label="Active on this page" value={employees.filter((e) => e.active).length} />
+            <StatCard label="Inactive on this page" value={employees.filter((e) => !e.active).length} />
           </div>
 
           <div className="controls">
@@ -212,7 +218,8 @@ export default function EmployeesPage() {
               <label>Search</label>
               <input
                 type="text"
-                placeholder="Search by name or code"
+                placeholder="Search this page by name or code"
+                aria-label="Search employees on the current page"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -223,6 +230,7 @@ export default function EmployeesPage() {
                 value={activeFilter === null ? "all" : activeFilter ? "active" : "inactive"}
                 onChange={(e) => {
                   const val = e.target.value;
+                  setPage(0);
                   setActiveFilter(val === "all" ? null : val === "active");
                 }}
               >
@@ -245,8 +253,6 @@ export default function EmployeesPage() {
                 <tr>
                   <th>Employee Code</th>
                   <th>Full Name</th>
-                  <th>Department</th>
-                  <th>Designation</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -262,8 +268,6 @@ export default function EmployeesPage() {
                     <tr key={emp.id}>
                       <td>{emp.employeeCode}</td>
                       <td>{emp.fullName}</td>
-                      <td>-</td>
-                      <td>-</td>
                       <td>
                         <span className={`badge ${emp.active ? "badge-active" : "badge-inactive"}`}>
                           {emp.status}
@@ -277,6 +281,7 @@ export default function EmployeesPage() {
                           <button
                             type="button"
                             className="button button-small button-danger"
+                            disabled={updatingEmployeeId === emp.id}
                             onClick={() => {
                               setDeletingId(emp.id);
                               setDeletingType("deactivate");
@@ -288,6 +293,7 @@ export default function EmployeesPage() {
                           <button
                             type="button"
                             className="button button-small button-success"
+                            disabled={updatingEmployeeId === emp.id}
                             onClick={() => {
                               setDeletingId(emp.id);
                               setDeletingType("activate");

@@ -2,8 +2,8 @@ export interface Office {
   id: string;
   name: string;
   address: string | null;
-  latitude: string | null;
-  longitude: string | null;
+  latitude: number | null;
+  longitude: number | null;
   geofenceRadiusMeters: number | null;
   maxGpsAccuracyMeters: number | null;
   timeZone: string | null;

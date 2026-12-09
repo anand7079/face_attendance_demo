@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import axios from "axios";
 import { Link } from "react-router-dom";
 import { getOffice, createOffice, updateOffice } from "../../services/officeService";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
@@ -6,6 +7,7 @@ import ErrorState from "../../components/common/ErrorState";
 import EmptyState from "../../components/common/EmptyState";
 import StatCard from "../../components/common/StatCard";
 import type { Office, OfficeCreateRequest, OfficeUpdateRequest } from "../../types/office";
+import { getApiErrorMessage } from "../../services/apiClient";
 
 export default function OfficesPage() {
   const [office, setOffice] = useState<Office | null>(null);
@@ -47,8 +49,14 @@ export default function OfficesPage() {
         maxGpsAccuracyMeters: officeData.maxGpsAccuracyMeters ? officeData.maxGpsAccuracyMeters.toString() : "",
         timeZone: officeData.timeZone || "",
       });
-    } catch {
-      setError("Unable to load office configuration.");
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 404) {
+        setOffice(null);
+        setForm({ name: "", address: "", latitude: "", longitude: "", geofenceRadiusMeters: "", maxGpsAccuracyMeters: "", timeZone: "" });
+        setEditing(true);
+      } else {
+        setError(getApiErrorMessage(err, "Unable to load office configuration."));
+      }
     } finally {
       setLoading(false);
     }
@@ -81,6 +89,16 @@ export default function OfficesPage() {
       setFormError("Longitude must be between -180 and 180.");
       return;
     }
+    const radius = form.geofenceRadiusMeters ? Number(form.geofenceRadiusMeters) : undefined;
+    if (radius !== undefined && (!Number.isInteger(radius) || radius < 20 || radius > 5000)) {
+      setFormError("Geofence radius must be a whole number between 20 and 5000 meters.");
+      return;
+    }
+    const maxAccuracy = form.maxGpsAccuracyMeters ? Number(form.maxGpsAccuracyMeters) : undefined;
+    if (maxAccuracy !== undefined && (!Number.isInteger(maxAccuracy) || maxAccuracy < 5 || maxAccuracy > 500)) {
+      setFormError("Maximum GPS accuracy must be a whole number between 5 and 500 meters.");
+      return;
+    }
 
     setSaving(true);
     try {
@@ -89,8 +107,8 @@ export default function OfficesPage() {
         address: form.address.trim() || undefined,
         latitude: lat,
         longitude: lng,
-        geofenceRadiusMeters: form.geofenceRadiusMeters ? parseInt(form.geofenceRadiusMeters, 10) : undefined,
-        maxGpsAccuracyMeters: form.maxGpsAccuracyMeters ? parseInt(form.maxGpsAccuracyMeters, 10) : undefined,
+        geofenceRadiusMeters: radius,
+        maxGpsAccuracyMeters: maxAccuracy,
         timeZone: form.timeZone.trim() || undefined,
       };
 
@@ -101,8 +119,8 @@ export default function OfficesPage() {
       }
       setEditing(false);
       await fetchOffice();
-    } catch {
-      setFormError("Unable to save office configuration. Please try again.");
+    } catch (err) {
+      setFormError(getApiErrorMessage(err, "Unable to save office configuration. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -137,6 +155,7 @@ export default function OfficesPage() {
             <div className="detail-card">
               <h2>Location</h2>
               <table className="detail-table">
+                <tbody>
                 <tr><th>Name</th><td>{office.name}</td></tr>
                 <tr><th>Address</th><td>{office.address || "-"}</td></tr>
                 <tr><th>Latitude</th><td>{office.latitude ? office.latitude.toString() : "-"}</td></tr>
@@ -147,6 +166,7 @@ export default function OfficesPage() {
                 <tr><th>Active</th><td>{office.active ? "Yes" : "No"}</td></tr>
                 <tr><th>Created At</th><td>{office.createdAt ? new Date(office.createdAt).toLocaleString() : "-"}</td></tr>
                 <tr><th>Updated At</th><td>{office.updatedAt ? new Date(office.updatedAt).toLocaleString() : "-"}</td></tr>
+                </tbody>
               </table>
             </div>
 
@@ -159,9 +179,9 @@ export default function OfficesPage() {
             </div>
           </div>
         </>
-      ) : (
+      ) : !editing ? (
         <EmptyState message="No office configuration found. Create one to get started." actionLabel="Create Office" onAction={() => setEditing(true)} />
-      )}
+      ) : null}
 
       {editing && (
         <div className="panel edit-panel">
@@ -212,6 +232,9 @@ export default function OfficesPage() {
               <label>Geofence Radius (meters)</label>
               <input
                 type="number"
+                min={20}
+                max={5000}
+                step={1}
                 value={form.geofenceRadiusMeters}
                 onChange={(e) => handleChange("geofenceRadiusMeters", e.target.value)}
                 disabled={saving}
@@ -221,6 +244,9 @@ export default function OfficesPage() {
               <label>Max GPS Accuracy (meters)</label>
               <input
                 type="number"
+                min={5}
+                max={500}
+                step={1}
                 value={form.maxGpsAccuracyMeters}
                 onChange={(e) => handleChange("maxGpsAccuracyMeters", e.target.value)}
                 disabled={saving}
